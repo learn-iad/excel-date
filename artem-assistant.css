@@ -497,21 +497,22 @@
     flex: 1;
     min-height: 100vh;
     min-height: 100dvh;
-    align-items: stretch;
+    align-items: center;
     justify-content: flex-end;
     padding: 0 max(12px, env(safe-area-inset-right)) max(0px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
 
   .artem-intro-cluster {
-    flex: 1;
+    flex: 0 0 auto;
     flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: flex-end;
+    gap: 10px;
     margin: 0;
     width: 100%;
     max-width: 100%;
-    padding-top: max(14px, env(safe-area-inset-top));
+    padding-top: 0;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
   }
 
   .artem-intro-side {
@@ -524,13 +525,14 @@
     padding-bottom: 0;
     padding-left: 0;
     gap: 10px;
+    margin-bottom: 4px;
   }
 
   .artem-sprite-hero {
     order: 2;
     height: min(48vh, 48dvh);
     align-self: center;
-    margin-top: auto;
+    margin-top: 0;
   }
 
   .artem-bubble-wrap {
@@ -621,7 +623,7 @@
   }
 
   .artem-intro-cluster {
-    padding-top: max(8px, env(safe-area-inset-top));
+    padding-top: 0;
     gap: 8px;
   }
 }
