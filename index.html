@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#217346">
+  <title>Практика: фильтрация, даты и сцепка</title>
+  <style>
+    *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    body{margin:0;min-height:100vh;min-height:100dvh;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:#e7e7e7;color:#222;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+    .task-banner{background:#fff;border:1px solid #c6c6c6;border-radius:6px;padding:12px 14px;margin:0 auto 8px;box-shadow:0 1px 4px rgba(0,0,0,.06);max-width:960px;width:100%}.task-banner.success{background:#e8f5e9;border-color:#a5d6a7}.task-banner p{margin:0;font-size:.96rem;line-height:1.45}.task-banner b{color:#217346}
+    .excel-shell{flex:1;display:flex;flex-direction:column;min-height:0;background:#fff;border:1px solid #a0a0a0;border-radius:3px;overflow:hidden;max-width:960px;width:100%;margin:0 auto}.title-bar{display:flex;align-items:center;gap:8px;padding:5px 8px;background:linear-gradient(180deg,#fff 0%,#f3f3f3 100%);border-bottom:1px solid #d4d4d4;flex-wrap:wrap}.quick-access{display:flex;gap:2px}.quick-access button{width:28px;height:24px;border:1px solid transparent;background:transparent;border-radius:2px;cursor:pointer;font-size:14px}.quick-access button:hover{background:#e5e5e5;border-color:#c6c6c6}.doc-title{flex:1;text-align:center;font-size:13px;color:#333;min-width:150px}
+    .ribbon-wrap{background:#f3f3f3;border-bottom:1px solid #d4d4d4}.ribbon-tabs{display:flex;flex-wrap:wrap;padding:0 4px;border-bottom:1px solid #d4d4d4}.ribbon-tabs button{padding:6px 12px 8px;font-size:12px;border:none;background:transparent;cursor:pointer;color:#444;font-family:inherit}.ribbon-tabs button.active{background:#fff;color:#217346;font-weight:600;border:1px solid #d4d4d4;border-bottom-color:#fff;margin-bottom:-1px}.ribbon-panel{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;padding:8px 10px 10px;background:#fff;min-height:58px}.ribbon-group{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 10px 4px;border-right:1px solid #e0e0e0}.ribbon-group:last-child{border-right:none}.ribbon-row{display:flex;gap:4px;flex-wrap:wrap}.g-label{font-size:11px;color:#666}.rb{padding:6px 10px;font-size:12px;border:1px solid #c6c6c6;background:linear-gradient(180deg,#fafafa 0%,#ececec 100%);border-radius:2px;cursor:pointer;font-family:inherit;min-height:28px}.rb:hover{background:#fff}.rb.primary{background:linear-gradient(180deg,#e8f4ec 0%,#cde6d4 100%);border-color:#217346}.rb.active-toggle{background:linear-gradient(180deg,#d4edda 0%,#b8daff 100%);border-color:#217346;font-weight:600}.fmt-select{min-width:145px;padding:4px 8px;font-size:12px;border:1px solid #c6c6c6;border-radius:2px;background:#fff;font-family:inherit}
+    .formula-bar{display:flex;align-items:center;gap:6px;padding:4px 8px;background:#fff;border-bottom:1px solid #d4d4d4;font-size:12px}.name-box{width:72px;padding:3px 6px;border:1px solid #c6c6c6;border-radius:2px;background:#fff;text-align:center;font-family:inherit}.fx-label{color:#888;font-style:italic;width:22px;text-align:center}.formula-input{flex:1;padding:4px 8px;border:1px solid #c6c6c6;border-radius:2px;font-family:inherit;font-size:12px}
+    .grid-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#fcfcfc;min-height:240px}table.excel{border-collapse:collapse;font-size:12px;user-select:none;table-layout:fixed}table.excel th,table.excel td{width:105px;min-width:80px;height:26px;border:1px solid #d4d4d4;padding:2px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.excel thead th{background:#217346;color:#fff;font-weight:600;text-align:center;position:relative}table.excel tbody th{background:#e8e8e8;color:#333;font-weight:600;text-align:center;width:42px;min-width:42px}table.excel tbody td{position:relative;background:#fff;cursor:text;text-align:right}table.excel tbody td.text-left{text-align:left}table.excel tbody td.range-active{outline:2px solid #217346;outline-offset:-2px;z-index:1}table.excel tbody td.row-deleted{background:#f5f5f5;color:#bbb;text-decoration:line-through}.cell-inline-input{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;border:none;outline:none;padding:2px 4px;margin:0;font:inherit;font-size:12px;line-height:20px;background:#fff;color:#222;caret-color:#222;z-index:2;text-align:right;border-radius:0;-webkit-appearance:none;appearance:none}.cell-inline-input:focus{border:none;outline:none;box-shadow:none;background:#fff}.text-left .cell-inline-input{text-align:left}
+    .filter-arrow{display:inline-block;margin-left:4px;cursor:pointer;font-size:9px;opacity:.7;vertical-align:middle;padding:0 2px}.filter-arrow:hover{opacity:1;background:rgba(255,255,255,.2);border-radius:2px}
+    .filter-dropdown{position:fixed;background:#fff;border:1px solid #b4b4b4;border-radius:3px;box-shadow:0 4px 16px rgba(0,0,0,.2);padding:8px 10px;z-index:1500;min-width:190px;max-height:320px;overflow-y:auto;font-size:12px}.filter-dropdown label{display:flex;align-items:center;gap:6px;padding:4px 4px;cursor:pointer;border-radius:2px}.filter-dropdown label:hover{background:#e8f4ec}.filter-dropdown hr{margin:5px 0;border:none;border-top:1px solid #e0e0e0}.filter-dropdown .filter-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}.filter-dropdown .filter-actions button{padding:5px 14px;font-size:11px;cursor:pointer;border:1px solid #217346;background:#cde6d4;border-radius:2px;font-family:inherit;font-weight:600}.filter-dropdown .filter-actions button.cancel-btn{background:#f0f0f0;border-color:#b4b4b4;color:#444;font-weight:400}
+    .sheet-bar{display:flex;align-items:flex-end;background:#e1e1e1;border-top:1px solid #b4b4b4;padding:2px 4px 0}.sheet-tab{padding:5px 14px 6px;font-size:12px;border:1px solid #b4b4b4;border-bottom:none;background:linear-gradient(180deg,#ececec 0%,#d8d8d8 100%);cursor:pointer;font-family:inherit;border-radius:2px 2px 0 0;margin-right:1px}.sheet-tab.active{background:#fff;font-weight:600;padding-bottom:7px;margin-bottom:-1px}
+    .toast{position:fixed;top:50%;left:50%;z-index:1200;max-width:min(92vw,460px);padding:14px 18px;border-radius:8px;font-size:13px;line-height:1.45;color:#1a1a1a;background:#fff;border:1px solid #b4b4b4;box-shadow:0 12px 40px rgba(0,0,0,.2);transform:translate(-50%,-50%) scale(.96);opacity:0;visibility:hidden;pointer-events:none;transition:.22s}.toast.visible{transform:translate(-50%,-50%) scale(1);opacity:1;visibility:visible}.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:1100;display:none;align-items:center;justify-content:center;padding:16px}.modal-overlay.visible{display:flex}.modal{background:#fff;border:1px solid #a0a0a0;border-radius:3px;box-shadow:0 4px 24px rgba(0,0,0,.2);max-width:420px;width:100%;font-size:13px}.modal-body{padding:16px}.modal-footer{padding:10px 12px;border-top:1px solid #d4d4d4;display:flex;justify-content:flex-end;background:#fafafa}.modal-footer button{padding:7px 16px;font-size:12px;cursor:pointer;font-family:inherit;border-radius:2px;border:1px solid #217346;background:#cde6d4;font-weight:600}
+    @media (max-width:768px){.formula-input,.cell-inline-input,.name-box{font-size:16px!important}table.excel th,table.excel td{width:92px;min-width:72px;height:30px}.ribbon-tabs button{padding:4px 8px;font-size:11px}.ribbon-panel{padding:5px 6px;min-height:0}.rb{padding:5px 7px;font-size:11px}.filter-dropdown{min-width:160px}}
+  </style>
+  <link rel="stylesheet" href="artem-assistant.css">
+</head>
+<body>
+  <div class="task-banner" id="taskBanner"><p id="taskText"></p></div>
+  <div class="excel-shell">
+    <div class="title-bar"><div class="quick-access"><button type="button" title="Сохранить">💾</button><button type="button" title="Отменить">↶</button><button type="button" title="Вернуть">↷</button></div><div class="doc-title">Полисы — Excel (тренажёр: фильтрация и даты)</div></div>
+    <div class="ribbon-wrap">
+      <div class="ribbon-tabs" id="ribbonTabs">
+        <button type="button" class="active" data-tab="home">Главная</button>
+        <button type="button" data-tab="insert">Вставка</button>
+        <button type="button" data-tab="layout">Разметка страницы</button>
+        <button type="button" data-tab="formulas">Формулы</button>
+        <button type="button" data-tab="data">Данные</button>
+        <button type="button" data-tab="view">Вид</button>
+      </div>
+      <div class="ribbon-panel" id="ribbonPanel"></div>
+    </div>
+    <div class="formula-bar"><input class="name-box" id="nameBox" readonly value="B10"><span class="fx-label">fx</span><input class="formula-input" id="formulaInput" autocomplete="off" spellcheck="false"></div>
+    <div class="grid-scroll" id="gridScroll" tabindex="0"><table class="excel" id="grid"></table></div>
+    <div class="sheet-bar"><button type="button" class="sheet-tab active">Портфель полисов</button><button type="button" class="sheet-tab" id="refTab">Справочник</button></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="artem-assistant.js"></script>
+<script>
+(function(){
+  /* ===== CONSTANTS ===== */
+  const COLS=6, ROWS=12, DATA_ROW_START=1, DATA_ROW_END=7;
+  const colLabel=i=>String.fromCharCode(65+i);
+  const cellKey=(r,c)=>r+','+c;
+
+  /* ===== DOM ===== */
+  const taskBanner=document.getElementById('taskBanner');
+  const taskText=document.getElementById('taskText');
+  const grid=document.getElementById('grid');
+  const gridScroll=document.getElementById('gridScroll');
+  const nameBox=document.getElementById('nameBox');
+  const formulaInput=document.getElementById('formulaInput');
+  const toast=document.getElementById('toast');
+  const ribbonTabs=document.getElementById('ribbonTabs');
+  const ribbonPanel=document.getElementById('ribbonPanel');
+
+  /* ===== STATE ===== */
+  let selR=1, selC=0, editR=null, editC=null, activeIndex=0, functionStep=0;
+  let cellEditorInput=null, toastTimer=null;
+
+  /* --- Data-tab state --- */
+  let filterEnabled=false;
+  let filterAppliedCol=null;
+  let filterAppliedValues=null;
+  let hiddenRows=new Set();
+  let deletedRows=new Set();
+  let activeRibbonTab='home';
+  let filterDropdownEl=null;
+
+  /* ===== DATA ===== */
+  function emptyRows(){return Array.from({length:ROWS},()=>Array.from({length:COLS},()=>''));}
+  function buildRows(){
+    const r=emptyRows();
+    r[0]=['Вид страхования','Клиент','Премия, руб.','Дата начала','Дата окончания','Статус'];
+    r[1]=['ОСАГО','Иванов А.А.',12400,'15.01.2025','15.01.2026','Активен'];
+    r[2]=['КАСКО','Петров Б.В.',67800,'01.03.2025','01.03.2026','Активен'];
+    r[3]=['ОСАГО','Иванов А.А.',12400,'15.01.2025','15.01.2026','Активен'];
+    r[4]=['ДМС','Сидорова В.Г.',9400,'10.06.2025','10.06.2026','Активен'];
+    r[5]=['Имущество','Козлов Д.Е.',15200,'01.02.2025','01.02.2026','Истёк'];
+    r[6]=['КАСКО','Новикова Е.Ж.',45000,'20.04.2025','20.04.2026','Активен'];
+    r[7]=['ОСАГО','Морозов Ф.И.',11200,'15.07.2025','15.07.2026','Активен'];
+    r[8]=['','','','','',''];
+    r[9]=['Сегодняшняя дата:','','','','',''];
+    r[10]=['Год начала полиса:','','','','',''];
+    r[11]=['Вид — Клиент:','','','','',''];
+    return r;
+  }
+  function buildRef(){const r=emptyRows();r[0]=['Вид','Коэффициент'];r[1]=['ОСАГО',1];r[2]=['КАСКО',1.5];r[3]=['Имущество',1.2];r[4]=['ДМС',0.8];return r;}
+  const sheets=[{name:'Портфель полисов',rows:buildRows(),formats:{}},{name:'Справочник',rows:buildRef(),formats:{}}];
+
+  /* ===== TASKS ===== */
+  const TASKS=[
+    {id:'today',resultRow:9,resultCol:1,
+     text:'В ячейку <b>B10</b> введите формулу, которая возвращает текущую (сегодняшнюю) дату. Используйте встроенную функцию Excel для работы с датами.',
+     hint:'Нужна сегодняшняя дата? Напиши в B10: =СЕГОДНЯ() — Excel сам подставит текущий день. Можно и =TODAY(), если любишь латиницу.',
+     fnNames:['TODAY','СЕГОДНЯ'],
+     check(sh){const raw=getRawCell(sh,9,1);return isFormulaValue(raw)&&formulaUsesFn(raw,this.fnNames);}},
+    {id:'year',resultRow:10,resultCol:1,
+     text:'В ячейку <b>B11</b> введите формулу, которая извлекает <b>год</b> из даты начала первого полиса (ячейка D2).',
+     hint:'Из даты в D2 нужен только год. В B11: =ГОД(D2). Функция ГОД «откусит» 2025 от полной даты — аккуратно и без калькулятора.',
+     fnNames:['YEAR','ГОД'],
+     check(sh){
+       const raw=getRawCell(sh,10,1);
+       const val=getCellComputed(sh,10,1);
+       return isFormulaValue(raw)&&formulaUsesFn(raw,this.fnNames)&&(val===2025||String(val)==='2025'||near(val,2025));
+     }},
+    {id:'concat',resultRow:11,resultCol:1,
+     text:'В ячейку <b>B12</b> введите формулу, которая объединяет вид страхования (A2) и фамилию клиента (B2) в одну строку через разделитель « - » (пробел-тире-пробел). Используйте оператор сцепки или функцию текстового объединения.',
+     hint:'Склей A2 и B2 через « - ». Самый быстрый способ: =A2&" - "&B2. Или =СЦЕПИТЬ(A2;" - ";B2) — как тебе удобнее.',
+     fnNames:['CONCATENATE','СЦЕПИТЬ','СЦЕП'],
+     check(sh){const raw=getRawCell(sh,11,1);if(!isFormulaValue(raw))return false;const body=String(raw).slice(1);const up=body.toUpperCase();const hasAmp=body.includes('&');const hasFn=['СЦЕПИТЬ','CONCATENATE','СЦЕП'].some(n=>up.includes(n+'(')||up.trim()===n);if(!hasAmp&&!hasFn)return false;const val=getCellComputed(sh,11,1);return typeof val==='string'&&val.includes(' - ');}},
+    {id:'dedup',
+     text:'В таблице обнаружены повторяющиеся записи. Перейдите на вкладку <b>«Данные»</b> и воспользуйтесь инструментом удаления дубликатов, чтобы устранить повторы.',
+     hint:'Вкладка «Данные» → кнопка «⊘ Удалить дубликаты». Excel найдёт одинаковые строки сам — тебе останется только нажать.',
+     check(){return deletedRows.size>0;}},
+    {id:'filter',
+     text:'Примените фильтр по столбцу <b>A</b> (Вид страхования) и отобразите только полисы вида <b>«ОСАГО»</b>. Все остальные записи должны быть скрыты.',
+     hint:'Сначала «Данные» → «⏷ Фильтр». Потом нажми ▼ в заголовке столбца A и оставь только «ОСАГО». Остальные виды — снять галочки.',
+     check(sh){
+       if(filterAppliedCol!==0||!filterAppliedValues)return false;
+       if(!filterAppliedValues.has('ОСАГО'))return false;
+       for(let r=DATA_ROW_START;r<=DATA_ROW_END;r++){
+         if(deletedRows.has(r))continue;
+         const val=String(sh.rows[r][0]).trim();
+         const isOsaGo=val.toLowerCase()==='осаго';
+         const isHidden=hiddenRows.has(r);
+         if(isOsaGo&&isHidden)return false;
+         if(!isOsaGo&&!isHidden)return false;
+       }
+       return true;
+     }}
+  ];
+  const COMPLETE='Отлично! Вы закрепили навыки фильтрации, удаления дубликатов, а также функции СЕГОДНЯ, ГОД и сцепку строк.';
+
+  /* ===== UTILITY FUNCTIONS ===== */
+  function isFormulaValue(v){return typeof v==='string'&&v.trim().charAt(0)==='=';}
+  function getRawCell(sh,r,c){return sh.rows[r]&&sh.rows[r][c]!==undefined?sh.rows[r][c]:'';}
+  function refToRC(ref){const m=String(ref).trim().toUpperCase().match(/^([A-Z]+)(\d+)$/);if(!m)return null;let col=0;for(let i=0;i<m[1].length;i++)col=col*26+(m[1].charCodeAt(i)-64);return{r:Number(m[2])-1,c:col-1};}
+  function rcToRef(r,c){return colLabel(c)+(r+1);}
+  function parseRangeRef(s){const p=String(s).trim().toUpperCase().split(':');const a=refToRC(p[0]);if(!a)return null;if(p.length===1)return{r0:a.r,r1:a.r,c0:a.c,c1:a.c};const b=refToRC(p[1]);if(!b)return null;return{r0:Math.min(a.r,b.r),r1:Math.max(a.r,b.r),c0:Math.min(a.c,b.c),c1:Math.max(a.c,b.c)};}
+  function getNumericCell(sh,r,c,stack){const v=getRawCell(sh,r,c);if(isFormulaValue(v))return evaluateFormula(sh,v,stack);if(typeof v==='number')return v;const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isNaN(n)?NaN:n;}
+  function getStringCell(sh,r,c){const v=getRawCell(sh,r,c);if(isFormulaValue(v)){const res=evaluateFormula(sh,v);if(res instanceof Date)return formatDateRu(res);return typeof res==='string'?res:String(res);}return String(v);}
+  function getCellComputed(sh,r,c){const v=getRawCell(sh,r,c);if(isFormulaValue(v))return evaluateFormula(sh,v);return typeof v==='number'?v:String(v);}
+  function near(a,b){return typeof a==='number'&&isFinite(a)&&Math.abs(a-b)<.5;}
+  function formulaUsesFn(raw,names){if(!isFormulaValue(raw))return false;const body=String(raw).trim().slice(1).toUpperCase();return names.some(n=>body.indexOf(n.toUpperCase()+'(')>=0||body.indexOf(n.toUpperCase())===0);}
+  function formatDateRu(d){if(!(d instanceof Date)||isNaN(d))return'';const dd=String(d.getDate()).padStart(2,'0');const mm=String(d.getMonth()+1).padStart(2,'0');return dd+'.'+mm+'.'+d.getFullYear();}
+
+  function splitArgs(str){
+    const args=[];let depth=0,current='',inQuotes=false;
+    for(let i=0;i<str.length;i++){
+      const ch=str[i];
+      if(ch==='"'){inQuotes=!inQuotes;current+=ch;continue;}
+      if(!inQuotes&&ch==='('){depth++;current+=ch;continue;}
+      if(!inQuotes&&ch===')'){depth--;current+=ch;continue;}
+      if(!inQuotes&&ch===';'&&depth===0){args.push(current.trim());current='';continue;}
+      current+=ch;
+    }
+    if(current.trim()||str.endsWith(';'))args.push(current.trim());
+    return args;
+  }
+  function splitFunctionCall(body){
+    const m=String(body).trim().match(/^([A-ZА-ЯЁ]+)\s*\((.*)\)$/i);
+    if(!m)return null;
+    return{name:m[1].toUpperCase(),args:splitArgs(m[2])};
+  }
+  function splitByAmpersand(str){
+    const parts=[];let current='',depth=0,inQuotes=false;
+    for(let i=0;i<str.length;i++){
+      const ch=str[i];
+      if(ch==='"'){inQuotes=!inQuotes;current+=ch;continue;}
+      if(!inQuotes&&ch==='('){depth++;current+=ch;continue;}
+      if(!inQuotes&&ch===')'){depth--;current+=ch;continue;}
+      if(!inQuotes&&ch==='&'&&depth===0){parts.push(current);current='';continue;}
+      current+=ch;
+    }
+    parts.push(current);
+    return parts.length>1?parts:null;
+  }
+  function parseConditionArg(arg){
+    const s=String(arg).trim();
+    const q=s.match(/^"(.*)"$/);if(q)return{type:'string',value:q[1]};
+    const opm=s.match(/^(>=|<=|<>|>|<|=)(.*)$/);let op='',val=s;
+    if(opm){op=opm[1];val=opm[2].trim();}
+    const q2=val.match(/^"(.*)"$/);if(q2)val=q2[1];
+    const d=parseDateValue(val);if(d)return{type:'date',op,value:d};
+    const n=parseFloat(String(val).replace(',','.'));if(!isNaN(n)&&String(val).trim()!=='')return{type:'number',op,value:n};
+    return{type:'string',op,value:val};
+  }
+  function matchCondition(cellValue,cond){
+    const sv=String(cellValue).trim();
+    if(cond.type==='string'){
+      if(cond.value.includes('*')||cond.value.includes('?')){const re=new RegExp('^'+cond.value.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\\\*/g,'.*').replace(/\\\?/g,'.')+'$','i');return re.test(sv);}
+      if(cond.op==='<>')return sv.toLowerCase()!==String(cond.value).toLowerCase();
+      return sv.toLowerCase()===String(cond.value).toLowerCase();
+    }
+    if(cond.type==='number'){
+      const n=parseFloat(sv.replace(',','.'));if(isNaN(n))return false;
+      if(cond.op==='>')return n>cond.value;if(cond.op==='<')return n<cond.value;if(cond.op==='>=')return n>=cond.value;if(cond.op==='<=')return n<=cond.value;if(cond.op==='<>')return n!==cond.value;return n===cond.value;
+    }
+    if(cond.type==='date'){
+      const d=parseDateValue(sv);if(!d)return false;
+      if(cond.op==='>')return d>cond.value;if(cond.op==='<')return d<cond.value;if(cond.op==='>=')return d>=cond.value;if(cond.op==='<=')return d<=cond.value;if(cond.op==='<>')return d.getTime()!==cond.value.getTime();return d.getTime()===cond.value.getTime();
+    }
+    return false;
+  }
+
+  /* ===== FORMULA EVALUATOR ===== */
+  function evaluateFormula(sh,formula,stack){
+    if(!stack)stack=new Set();
+    const body=String(formula).trim().slice(1).trim();
+
+    /* --- & operator (concatenation) --- */
+    const ampParts=splitByAmpersand(body);
+    if(ampParts){
+      return ampParts.map(part=>{
+        const val=evaluateReturnValue(sh,part.trim(),stack);
+        if(val instanceof Date)return formatDateRu(val);
+        if(val===undefined||val===null)return'';
+        return String(val);
+      }).join('');
+    }
+
+    const call=splitFunctionCall(body);if(!call)return evaluateSingleValue(sh,body,stack);
+    const fn=call.name,args=call.args;
+
+    /* IF / ЕСЛИ */
+    if(fn==='IF'||fn==='ЕСЛИ'){
+      if(args.length<3)return NaN;
+      const part=evaluateConditionExpr(sh,args[0],stack)?args[1]:args[2];
+      return evaluateReturnValue(sh,part,stack);
+    }
+    /* AND / И */
+    if(fn==='AND'||fn==='И')return args.every(a=>evaluateConditionExpr(sh,a,stack));
+    /* OR / ИЛИ */
+    if(fn==='OR'||fn==='ИЛИ')return args.some(a=>evaluateConditionExpr(sh,a,stack));
+
+    /* TODAY / СЕГОДНЯ */
+    if(fn==='TODAY'||fn==='СЕГОДНЯ'){
+      const now=new Date();
+      return new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    }
+    /* YEAR / ГОД */
+    if(fn==='YEAR'||fn==='ГОД'){
+      const val=evaluateSingleValue(sh,args[0],stack);
+      if(val instanceof Date)return val.getFullYear();
+      const d=parseDateValue(val);if(d)return d.getFullYear();
+      const n=parseFloat(String(val).replace(',','.'));if(!isNaN(n)&&n>1900&&n<3000)return Math.floor(n);
+      return NaN;
+    }
+    /* MONTH / МЕСЯЦ */
+    if(fn==='MONTH'||fn==='МЕСЯЦ'){
+      const val=evaluateSingleValue(sh,args[0],stack);
+      if(val instanceof Date)return val.getMonth()+1;
+      const d=parseDateValue(val);if(d)return d.getMonth()+1;
+      return NaN;
+    }
+    /* DAY / ДЕНЬ */
+    if(fn==='DAY'||fn==='ДЕНЬ'){
+      const val=evaluateSingleValue(sh,args[0],stack);
+      if(val instanceof Date)return val.getDate();
+      const d=parseDateValue(val);if(d)return d.getDate();
+      return NaN;
+    }
+
+    /* CONCATENATE / СЦЕПИТЬ / СЦЕП */
+    if(fn==='CONCATENATE'||fn==='СЦЕПИТЬ'||fn==='СЦЕП'){
+      return args.map(a=>{
+        const val=evaluateReturnValue(sh,a,stack);
+        if(val instanceof Date)return formatDateRu(val);
+        return String(val);
+      }).join('');
+    }
+
+    /* SUMIF / СУММЕСЛИ */
+    if(fn==='SUMIF'||fn==='СУММЕСЛИ'){
+      const rg=parseRangeRef(args[0]),cond=parseConditionArg(args[1]),srg=parseRangeRef(args[2]||args[0]);if(!rg||!srg)return 0;let total=0;
+      for(let i=0;i<=rg.r1-rg.r0;i++){const check=getStringCell(sh,rg.r0+i,rg.c0);const sum=getNumericCell(sh,srg.r0+i,srg.c0,stack);if(matchCondition(check,cond)&&isFinite(sum))total+=sum;}return total;
+    }
+    /* SUMIFS / СУММЕСЛИМН */
+    if(fn==='SUMIFS'||fn==='СУММЕСЛИМН'){
+      if(args.length<3||args.length%2!==1)return 0;const srg=parseRangeRef(args[0]);if(!srg)return 0;const pairs=[];for(let i=1;i<args.length;i+=2)pairs.push({range:parseRangeRef(args[i]),cond:parseConditionArg(args[i+1])});let total=0;
+      for(let i=0;i<=srg.r1-srg.r0;i++){let ok=true;for(const p of pairs){if(!p.range||!matchCondition(getStringCell(sh,p.range.r0+i,p.range.c0),p.cond)){ok=false;break;}}if(ok){const sum=getNumericCell(sh,srg.r0+i,srg.c0,stack);if(isFinite(sum))total+=sum;}}return total;
+    }
+    /* COUNTIF / СЧЁТЕСЛИ */
+    if(fn==='COUNTIF'||fn==='СЧЁТЕСЛИ'||fn==='СЧЕТЕСЛИ'){
+      const rg=parseRangeRef(args[0]),cond=parseConditionArg(args[1]);if(!rg)return 0;let count=0;for(let r=rg.r0;r<=rg.r1;r++)for(let c=rg.c0;c<=rg.c1;c++)if(matchCondition(getStringCell(sh,r,c),cond))count++;return count;
+    }
+    /* COUNTIFS / СЧЁТЕСЛИМН */
+    if(fn==='COUNTIFS'||fn==='СЧЁТЕСЛИМН'||fn==='СЧЕТЕСЛИМН'){
+      if(args.length<2||args.length%2!==0)return 0;const pairs=[];for(let i=0;i<args.length;i+=2)pairs.push({range:parseRangeRef(args[i]),cond:parseConditionArg(args[i+1])});const rg0=pairs[0].range;if(!rg0)return 0;let count=0;for(let i=0;i<=rg0.r1-rg0.r0;i++){let ok=true;for(const p of pairs){if(!p.range||!matchCondition(getStringCell(sh,p.range.r0+i,p.range.c0),p.cond)){ok=false;break;}}if(ok)count++;}return count;
+    }
+    /* SUM / СУММ */
+    if(fn==='SUM'||fn==='СУММ')return rangeNumbers(sh,args[0],stack).reduce((a,b)=>a+b,0);
+    return NaN;
+  }
+  function evaluateReturnValue(sh,expr,stack){
+    const t=String(expr).trim();
+    if(t.startsWith('"')&&t.endsWith('"'))return t.slice(1,-1);
+    if(t.charAt(0)==='=')return evaluateFormula(sh,t,stack);
+    const asCall=splitFunctionCall(t);if(asCall)return evaluateFormula(sh,'='+t,stack);
+    const n=parseFloat(t.replace(',','.'));if(!isNaN(n)&&/^[\s\d.,+-eE]+$/.test(t))return n;
+    return evaluateSingleValue(sh,t,stack);
+  }
+  function evaluateConditionExpr(sh,expr,stack){
+    const trimmed=String(expr).trim();
+    const call=splitFunctionCall(trimmed);
+    if(call&&(call.name==='AND'||call.name==='И'))return call.args.every(a=>evaluateConditionExpr(sh,a,stack));
+    if(call&&(call.name==='OR'||call.name==='ИЛИ'))return call.args.some(a=>evaluateConditionExpr(sh,a,stack));
+    const comp=splitComparison(trimmed);
+    if(comp){
+      const left=evaluateSingleValue(sh,comp.left,stack),right=evaluateSingleValue(sh,comp.right,stack),op=comp.op;
+      if(left instanceof Date||right instanceof Date){const l=left instanceof Date?left:parseDateValue(left),r=right instanceof Date?right:parseDateValue(right);if(!l||!r)return false;return compareValues(l.getTime(),r.getTime(),op);}
+      if(typeof left==='string'||typeof right==='string'){const l=String(left),r=String(right);if(op==='=')return l.toLowerCase()===r.toLowerCase();if(op==='<>')return l.toLowerCase()!==r.toLowerCase();return false;}
+      const nl=Number(left),nr=Number(right);if(isNaN(nl)||isNaN(nr))return false;return compareValues(nl,nr,op);
+    }
+    const val=evaluateSingleValue(sh,trimmed,stack);if(typeof val==='boolean')return val;if(typeof val==='number')return val!==0;if(typeof val==='string')return val.length>0;return false;
+  }
+  function splitComparison(expr){let depth=0,inQuotes=false;const ops=['>=','<=','<>','>','<','='];for(let i=0;i<expr.length;i++){const ch=expr[i];if(ch==='"')inQuotes=!inQuotes;else if(!inQuotes&&ch==='(')depth++;else if(!inQuotes&&ch===')')depth--;else if(!inQuotes&&depth===0){for(const op of ops){if(expr.slice(i,i+op.length)===op)return{left:expr.slice(0,i).trim(),op,right:expr.slice(i+op.length).trim()};}}}return null;}
+  function compareValues(a,b,op){if(op==='=')return a===b;if(op==='<>')return a!==b;if(op==='>')return a>b;if(op==='<')return a<b;if(op==='>=')return a>=b;if(op==='<=')return a<=b;return false;}
+  function evaluateSingleValue(sh,expr,stack){
+    const t=String(expr).trim();if(t.startsWith('"')&&t.endsWith('"'))return t.slice(1,-1);
+    const d=parseDateValue(t);if(d)return d;
+    const n=parseFloat(t.replace(',','.'));if(!isNaN(n)&&/^[\s\d.,+-eE]+$/.test(t))return n;
+    const ref=refToRC(t);
+    if(ref){
+      const key=cellKey(ref.r,ref.c);if(stack.has(key))return 0;stack.add(key);
+      const raw=getRawCell(sh,ref.r,ref.c);
+      let res;
+      if(isFormulaValue(raw)){res=evaluateFormula(sh,raw,stack);}
+      else if(typeof raw==='number'){res=raw;}
+      else{
+        const dv=parseDateValue(raw);
+        if(dv){res=dv;}
+        else{
+          const num=parseFloat(String(raw).replace(',','.'));
+          res=(!isNaN(num)&&/^[\s\d.,+-eE]+$/.test(String(raw)))?num:String(raw);
+        }
+      }
+      stack.delete(key);return res;
+    }
+    const call=splitFunctionCall(t);if(call)return evaluateFormula(sh,'='+t,stack);
+    return t;
+  }
+  function rangeNumbers(sh,range,stack){const rg=parseRangeRef(range);if(!rg)return[];const out=[];for(let r=rg.r0;r<=rg.r1;r++)for(let c=rg.c0;c<=rg.c1;c++){const n=getNumericCell(sh,r,c,stack);if(isFinite(n))out.push(n);}return out;}
+  function parseDateValue(v){if(v instanceof Date&&!isNaN(v))return v;const s=String(v).trim();const m=s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);if(!m)return null;const d=new Date(Number(m[3]),Number(m[2])-1,Number(m[1]));return d.getFullYear()===Number(m[3])&&d.getMonth()===Number(m[2])-1&&d.getDate()===Number(m[1])?d:null;}
+
+  /* ===== INPUT / DISPLAY ===== */
+  function normalizeInput(text){const raw=String(text),t=raw.trim();if(t.charAt(0)==='=')return t;if(raw.charAt(0)==="'")return raw.slice(1);if(t==='')return'';const num=parseFloat(t.replace(/\s/g,'').replace(',','.'));if(!isNaN(num)&&/^[\s\d.,+-eE]+$/.test(t))return num;return t;}
+  function rawToFormulaString(sh,r,c){const v=getRawCell(sh,r,c);return v==null?'':String(v);}
+  function formatCellDisplay(sh,r,c){
+    const v=getRawCell(sh,r,c);if(v===''||v==null)return'';
+    if(isFormulaValue(v)){
+      try{
+        const res=getCellComputed(sh,r,c);
+        if(res instanceof Date&&!isNaN(res))return formatDateRu(res);
+        if(typeof res==='number'&&isFinite(res)){
+          // Для годов и небольших чисел не добавляем разделители тысяч
+          if(res>=1900&&res<=2100&&Number.isInteger(res))return String(res);
+          return res.toLocaleString('ru-RU',{maximumFractionDigits:2,useGrouping:false});
+        }
+        if(typeof res==='string')return res;
+        if(res===true)return'ИСТИНА';if(res===false)return'ЛОЖЬ';
+        if(res===null||res===undefined||isNaN(res))return'#ОШИБКА!';
+        return String(res);
+      }catch(e){
+        console.error('Formula error in',rcToRef(r,c)+':',e);
+        return'#ОШИБКА!';
+      }
+    }
+    return String(v);
+  }
+
+  /* ===== GRID RENDERING ===== */
+  function renderGrid(){
+    const sh=sheets[activeIndex];grid.innerHTML='';
+    const thead=document.createElement('thead'),hr=document.createElement('tr');
+    hr.appendChild(document.createElement('th'));
+    for(let c=0;c<COLS;c++){
+      const th=document.createElement('th');
+      th.textContent=colLabel(c);
+      hr.appendChild(th);
+    }
+    thead.appendChild(hr);grid.appendChild(thead);
+    const tbody=document.createElement('tbody');
+    let displayRowNum=1;
+    for(let r=0;r<ROWS;r++){
+      /* skip hidden/deleted rows */
+      if(hiddenRows.has(r))continue;
+      if(deletedRows.has(r))continue;
+      const tr=document.createElement('tr');
+      const th=document.createElement('th');
+      th.textContent=displayRowNum++;
+      tr.appendChild(th);
+      for(let c=0;c<COLS;c++){
+        const td=document.createElement('td');
+        td.dataset.r=r;td.dataset.c=c;
+        td.textContent=formatCellDisplay(sh,r,c);
+        const v=getRawCell(sh,r,c);
+        
+        /* Row 0 = table headers styling */
+        if(r===0){
+          td.style.background='#217346';
+          td.style.color='#fff';
+          td.style.fontWeight='600';
+          td.style.textAlign='center';
+          td.classList.remove('text-left');
+          
+          /* filter arrows in header row */
+          if(filterEnabled&&activeIndex===0){
+            const arrow=document.createElement('span');
+            arrow.className='filter-arrow';
+            arrow.textContent='▼';
+            arrow.title='Фильтр по столбцу '+colLabel(c);
+            arrow.dataset.col=c;
+            arrow.addEventListener('mousedown',e=>{e.preventDefault();e.stopPropagation();showFilterDropdown(Number(arrow.dataset.col),arrow);});
+            arrow.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();showFilterDropdown(Number(arrow.dataset.col),arrow);},{passive:false});
+            td.appendChild(arrow);
+            if(filterAppliedCol===c){td.style.background='#185a34';}
+          }
+        } else {
+          if(c<2||typeof v==='string'&&!isFormulaValue(v)&&isNaN(parseFloat(v)))td.classList.add('text-left');
+        }
+        
+        if(r===selR&&c===selC)td.classList.add('range-active');
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    grid.appendChild(tbody);syncFormulaBar();
+  }
+  function syncFormulaBar(){const sh=sheets[activeIndex];nameBox.value=rcToRef(selR,selC);if(!cellEditorInput)formulaInput.value=rawToFormulaString(sh,selR,selC);}
+
+  /* ===== CELL EDITING ===== */
+  function commitValue(value,targetR,targetC){
+    const sh=sheets[activeIndex];
+    const r=targetR!==undefined?targetR:(editR!==null?editR:selR);
+    const c=targetC!==undefined?targetC:(editC!==null?editC:selC);
+    sh.rows[r][c]=normalizeInput(value);
+    cellEditorInput=null;editR=editC=null;
+    renderGrid();checkProgress();
+  }
+  function cancelEditor(){cellEditorInput=null;editR=editC=null;renderGrid();}
+  function startCellEditor(r,c,initial){
+    if(cellEditorInput)commitValue(cellEditorInput.value);
+    selR=r;selC=c;editR=r;editC=c;renderGrid();
+    const td=grid.querySelector(`td[data-r="${r}"][data-c="${c}"]`);if(!td)return;
+    td.classList.add('editing-cell');
+    const inp=document.createElement('input');inp.type='text';inp.className='cell-inline-input';
+    inp.autocomplete='off';inp.spellcheck=false;
+    inp.value=initial!==undefined?String(initial):rawToFormulaString(sheets[activeIndex],r,c);
+    td.appendChild(inp);cellEditorInput=inp;formulaInput.value=inp.value;
+    inp.addEventListener('input',()=>formulaInput.value=inp.value);
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='Enter'){e.preventDefault();commitValue(inp.value);}
+      else if(e.key==='Escape'){e.preventDefault();cancelEditor();}
+    });
+    inp.addEventListener('blur',()=>{if(cellEditorInput===inp)commitValue(inp.value);});
+    const focusInput=()=>{if(cellEditorInput!==inp||!document.body.contains(inp))return;inp.focus({preventScroll:true});const len=inp.value.length;inp.setSelectionRange(len,len);};
+    requestAnimationFrame(()=>requestAnimationFrame(focusInput));setTimeout(focusInput,0);
+  }
+
+  /* ===== GRID EVENTS ===== */
+  grid.addEventListener('mousedown',e=>{const td=e.target.closest&&e.target.closest('td');if(!td||e.target.classList.contains('cell-inline-input'))return;e.preventDefault();startCellEditor(Number(td.dataset.r),Number(td.dataset.c));});
+  grid.addEventListener('touchstart',e=>{const target=e.target;const td=target.closest&&target.closest('td');if(!td||target.classList.contains('cell-inline-input'))return;e.preventDefault();startCellEditor(Number(td.dataset.r),Number(td.dataset.c));},{passive:false});
+  grid.addEventListener('dblclick',e=>{const td=e.target.closest&&e.target.closest('td');if(!td||e.target.classList.contains('cell-inline-input'))return;e.preventDefault();startCellEditor(Number(td.dataset.r),Number(td.dataset.c));});
+  gridScroll.addEventListener('keydown',e=>{if(cellEditorInput||document.activeElement===formulaInput)return;if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();startCellEditor(selR,selC,e.key);}if(e.key==='F2'){e.preventDefault();startCellEditor(selR,selC);}});
+  formulaInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commitValue(formulaInput.value);}});
+  formulaInput.addEventListener('blur',()=>{});
+
+  /* ===== TOAST ===== */
+  function showToast(msg){toast.textContent=msg;toast.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('visible'),3600);}
+
+  /* ===== RIBBON SYSTEM ===== */
+  const RIBBON_HOME_HTML=`
+    <div class="ribbon-group"><div class="ribbon-row"><button type="button" class="rb" data-action="noop"><b>B</b></button><button type="button" class="rb" data-action="noop"><i>I</i></button></div><span class="g-label">Шрифт</span></div>
+    <div class="ribbon-group"><div class="ribbon-row"><select class="fmt-select"><option>Общий</option><option>Числовой</option><option>Денежный</option><option>Процентный</option><option>Дата</option><option>Текстовый</option></select></div><span class="g-label">Число</span></div>
+    <div class="ribbon-group"><div class="ribbon-row"><button type="button" class="rb primary" data-action="noop">fx Вставить функцию</button><button type="button" class="rb" data-action="noop">∑ Автосумма</button></div><span class="g-label">Формулы</span></div>`;
+
+  const RIBBON_DATA_HTML=`
+    <div class="ribbon-group">
+      <div class="ribbon-row">
+        <button type="button" class="rb" id="btnSortAZ">↑ А→Я</button>
+        <button type="button" class="rb" id="btnSortZA">↓ Я→А</button>
+        <button type="button" class="rb" id="btnFilter">⏷ Фильтр</button>
+      </div>
+      <span class="g-label">Сортировка и фильтр</span>
+    </div>
+    <div class="ribbon-group">
+      <div class="ribbon-row">
+        <button type="button" class="rb" id="btnRemoveDup">⊘ Удалить дубликаты</button>
+        <button type="button" class="rb" id="btnTextToCols" style="display:none">Текст по столбцам</button>
+      </div>
+      <span class="g-label">Работа с данными</span>
+    </div>`;
+
+  function switchRibbonTab(tabName){
+    activeRibbonTab=tabName;
+    /* update tab buttons */
+    ribbonTabs.querySelectorAll('button').forEach(btn=>{
+      btn.classList.toggle('active',btn.dataset.tab===tabName);
+    });
+    /* update panel */
+    closeFilterDropdown();
+    if(tabName==='data'){
+      ribbonPanel.innerHTML=RIBBON_DATA_HTML;
+      bindDataRibbonEvents();
+    } else if(tabName==='home'){
+      ribbonPanel.innerHTML=RIBBON_HOME_HTML;
+      bindHomeRibbonEvents();
+    } else {
+      ribbonPanel.innerHTML=`<div class="ribbon-group"><span class="g-label" style="color:#999;padding:10px 0">Панель «${ribbonTabs.querySelector('[data-tab="'+tabName+'"]').textContent}» — в этом тренажёре не используется</span></div>`;
+    }
+  }
+
+  function bindHomeRibbonEvents(){
+    ribbonPanel.querySelectorAll('.rb,.fmt-select').forEach(el=>{
+      el.addEventListener('click',()=>showToast('В этом упражнении используйте ввод формул в ячейках или строке формул.'));
+    });
+  }
+
+  function bindDataRibbonEvents(){
+    const btnSortAZ=document.getElementById('btnSortAZ');
+    const btnSortZA=document.getElementById('btnSortZA');
+    const btnFilter=document.getElementById('btnFilter');
+    const btnRemoveDup=document.getElementById('btnRemoveDup');
+
+    if(btnSortAZ)btnSortAZ.addEventListener('click',()=>sortData(true));
+    if(btnSortZA)btnSortZA.addEventListener('click',()=>sortData(false));
+    if(btnFilter){
+      btnFilter.addEventListener('click',()=>{
+        filterEnabled=!filterEnabled;
+        if(!filterEnabled){
+          hiddenRows.clear();filterAppliedCol=null;filterAppliedValues=null;
+        }
+        btnFilter.classList.toggle('active-toggle',filterEnabled);
+        renderGrid();checkProgress();
+        if(filterEnabled)showToast('Фильтр включён. Нажмите ▼ в заголовке столбца для настройки.');
+        else showToast('Фильтр отключён. Все строки отображены.');
+      });
+    }
+    if(btnRemoveDup)btnRemoveDup.addEventListener('click',()=>removeDuplicates());
+  }
+
+  /* --- Ribbon tab clicks --- */
+  ribbonTabs.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const tab=btn.dataset.tab;
+      if(tab)switchRibbonTab(tab);
+    });
+  });
+
+  /* ===== FILTER DROPDOWN ===== */
+  function showFilterDropdown(column,arrowEl){
+    closeFilterDropdown();
+    if(activeIndex!==0){showToast('Фильтр доступен только на листе «Портфель полисов».');return;}
+    const sh=sheets[0];
+    /* collect unique values */
+    const uniqueVals=new Set();
+    for(let r=DATA_ROW_START;r<=DATA_ROW_END;r++){
+      if(deletedRows.has(r))continue;
+      const v=String(sh.rows[r][column]).trim();
+      if(v)uniqueVals.add(v);
+    }
+    const sortedVals=[...uniqueVals].sort((a,b)=>a.localeCompare(b,'ru'));
+
+    /* current filter state */
+    const isFiltered=filterAppliedCol===column&&filterAppliedValues;
+
+    /* create dropdown */
+    const dd=document.createElement('div');
+    dd.className='filter-dropdown';
+
+    /* select-all */
+    const lblAll=document.createElement('label');
+    const cbAll=document.createElement('input');cbAll.type='checkbox';cbAll.checked=!isFiltered;
+    lblAll.appendChild(cbAll);lblAll.appendChild(document.createTextNode(' (Выбрать все)'));
+    dd.appendChild(lblAll);
+    dd.appendChild(document.createElement('hr'));
+
+    const cbs=[];
+    sortedVals.forEach(val=>{
+      const lbl=document.createElement('label');
+      const cb=document.createElement('input');cb.type='checkbox';
+      cb.checked=isFiltered?filterAppliedValues.has(val):true;
+      cb.dataset.val=val;
+      lbl.appendChild(cb);lbl.appendChild(document.createTextNode(' '+val));
+      dd.appendChild(lbl);
+      cbs.push(cb);
+    });
+
+    /* select-all logic */
+    cbAll.addEventListener('change',()=>{cbs.forEach(cb=>cb.checked=cbAll.checked);});
+    cbs.forEach(cb=>cb.addEventListener('change',()=>{cbAll.checked=cbs.every(c=>c.checked);}));
+
+    dd.appendChild(document.createElement('hr'));
+    const actions=document.createElement('div');actions.className='filter-actions';
+    const btnOk=document.createElement('button');btnOk.type='button';btnOk.textContent='OK';
+    const btnCancel=document.createElement('button');btnCancel.type='button';btnCancel.textContent='Отмена';btnCancel.className='cancel-btn';
+    actions.appendChild(btnCancel);actions.appendChild(btnOk);
+    dd.appendChild(actions);
+
+    /* OK handler */
+    btnOk.addEventListener('click',()=>{
+      const selected=new Set();
+      cbs.forEach(cb=>{if(cb.checked)selected.add(cb.dataset.val);});
+      if(selected.size===sortedVals.length){
+        /* all selected — clear filter for this column */
+        hiddenRows.clear();filterAppliedCol=null;filterAppliedValues=null;
+        showToast('Фильтр снят.');
+      } else {
+        /* apply filter */
+        filterAppliedCol=column;
+        filterAppliedValues=selected;
+        hiddenRows.clear();
+        for(let r=DATA_ROW_START;r<=DATA_ROW_END;r++){
+          if(deletedRows.has(r))continue;
+          const v=String(sh.rows[r][column]).trim();
+          if(!selected.has(v))hiddenRows.add(r);
+        }
+        showToast('Фильтр применён: показано '+selected.size+' знач.'+
+          (selected.size===1?'':''));
+      }
+      closeFilterDropdown();
+      renderGrid();
+      checkProgress();
+    });
+
+    /* Cancel handler */
+    btnCancel.addEventListener('click',()=>closeFilterDropdown());
+
+    /* position */
+    document.body.appendChild(dd);
+    const rect=arrowEl.getBoundingClientRect();
+    let top=rect.bottom+2;
+    let left=rect.left-20;
+    if(left<4)left=4;
+    if(left+dd.offsetWidth>window.innerWidth-8)left=window.innerWidth-dd.offsetWidth-8;
+    if(top+dd.offsetHeight>window.innerHeight-8)top=rect.top-dd.offsetHeight-2;
+    dd.style.top=top+'px';dd.style.left=left+'px';
+    filterDropdownEl=dd;
+
+    /* close on outside click */
+    setTimeout(()=>{
+      document.addEventListener('mousedown',outsideClickHandler);
+      document.addEventListener('touchstart',outsideClickHandler);
+    },0);
+  }
+  function outsideClickHandler(e){
+    if(filterDropdownEl&&!filterDropdownEl.contains(e.target)){
+      closeFilterDropdown();
+    }
+  }
+  function closeFilterDropdown(){
+    if(filterDropdownEl){filterDropdownEl.remove();filterDropdownEl=null;}
+    document.removeEventListener('mousedown',outsideClickHandler);
+    document.removeEventListener('touchstart',outsideClickHandler);
+  }
+
+  /* ===== SORT ===== */
+  function sortData(ascending){
+    if(activeIndex!==0){showToast('Сортировка доступна на листе «Портфель полисов».');return;}
+    const sh=sheets[0];
+    const sortCol=selC;
+    /* collect non-deleted data rows */
+    const indices=[];
+    for(let r=DATA_ROW_START;r<=DATA_ROW_END;r++){
+      if(!deletedRows.has(r))indices.push(r);
+    }
+    const dataCopy=indices.map(r=>[...sh.rows[r]]);
+    dataCopy.sort((a,b)=>{
+      const va=String(a[sortCol]).trim();
+      const vb=String(b[sortCol]).trim();
+      const na=parseFloat(String(va).replace(',','.'));
+      const nb=parseFloat(String(vb).replace(',','.'));
+      if(!isNaN(na)&&!isNaN(nb)&&/^[\d.,]+$/.test(va)&&/^[\d.,]+$/.test(vb)){
+        return ascending?na-nb:nb-na;
+      }
+      const da=parseDateValue(va),db=parseDateValue(vb);
+      if(da&&db)return ascending?da.getTime()-db.getTime():db.getTime()-da.getTime();
+      return ascending?va.localeCompare(vb,'ru'):vb.localeCompare(va,'ru');
+    });
+    for(let i=0;i<indices.length;i++){sh.rows[indices[i]]=dataCopy[i];}
+    renderGrid();
+    showToast('Данные отсортированы '+(ascending?'А→Я':'Я→А')+' по столбцу '+colLabel(sortCol)+'.');
+  }
+
+  /* ===== REMOVE DUPLICATES ===== */
+  function removeDuplicates(){
+    if(activeIndex!==0){showToast('Удаление дубликатов доступно на листе «Портфель полисов».');return;}
+    const sh=sheets[0];
+    const seen=new Set();
+    let removedCount=0;
+    for(let r=DATA_ROW_START;r<=DATA_ROW_END;r++){
+      if(deletedRows.has(r))continue;
+      const key=sh.rows[r].map(v=>String(v).trim()).join('|||');
+      if(seen.has(key)){
+        deletedRows.add(r);
+        /* also remove from hiddenRows if present */
+        hiddenRows.delete(r);
+        removedCount++;
+      } else {
+        seen.add(key);
+      }
+    }
+    if(removedCount>0){
+      showToast('Удалено дубликатов: '+removedCount+'. Строки скрыты из таблицы.');
+    } else {
+      showToast('Дубликатов не обнаружено.');
+    }
+    renderGrid();
+    checkProgress();
+  }
+
+  /* ===== REF TAB ===== */
+  document.getElementById('refTab').addEventListener('click',()=>showToast('Задания выполняются на листе «Портфель полисов».'));
+
+  /* ===== COMPLETION ===== */
+
+  /* ===== TASK CHECKING ===== */
+  function updateTaskBanner(){
+    taskBanner.classList.remove('success');
+    if(functionStep>=TASKS.length){taskText.textContent=COMPLETE;taskBanner.classList.add('success');if(window.ArtemAssistant)ArtemAssistant.setTaskIndex(functionStep);return;}
+    taskText.innerHTML=TASKS[functionStep].text;
+    if(window.ArtemAssistant)ArtemAssistant.setTaskIndex(functionStep);
+  }
+  function checkTask(t,sh){
+    if(t.check)return t.check(sh);
+    const c=t.resultCol!==undefined?t.resultCol:1;
+    const raw=getRawCell(sh,t.resultRow,c);
+    return isFormulaValue(raw)&&formulaUsesFn(raw,t.fnNames)&&near(getCellComputed(sh,t.resultRow,c),t.expected);
+  }
+  function checkProgress(){
+    const sh=sheets[0];const t=TASKS[functionStep];
+    if(t&&checkTask(t,sh)){
+      functionStep++;updateTaskBanner();
+      if(functionStep>=TASKS.length){
+        if(window.ArtemAssistant)ArtemAssistant.showCompletion();
+      } else showToast('Задание выполнено — переходите к следующему.');
+    }
+  }
+
+  /* ===== QUICK ACCESS BUTTONS ===== */
+  document.querySelectorAll('.quick-access button').forEach(el=>{
+    el.addEventListener('click',()=>showToast('В этом тренажёре используйте ввод формул в ячейках или строке формул, а также инструменты на вкладке «Данные».'));
+  });
+
+  /* ===== INIT ===== */
+  switchRibbonTab('home');
+  updateTaskBanner();
+  renderGrid();
+
+  ArtemAssistant.init({
+    idleImage: 'artem.png',
+    talkingImage: 'artem_talking.png',
+    waveIdleImage: 'artem-wave.png',
+    waveTalkingImage: 'artem-wave_talking.png',
+    thumbsUpImage: 'artem-thumbs_up.png',
+    name: 'Артём',
+    intro: [
+      'Привет! Я Артём — твой напарник в мире Excel. Сегодня разберёмся с датами, сцепкой и фильтрами.',
+      'Честно: Excel иногда ведёт себя как капризный кот. Но мы его приручим — обещаю, без укусов.',
+      'Удачи! А если застрянешь — жми на круглую кнопку со мной внизу. Подскажу, какую функцию взять и куда нажать.'
+    ],
+    completion: {
+      text: 'Поздравляю! Ты отлично освоил тему: фильтрацию, даты и сцепку строк. Удачи в дальнейшем обучении — ты на правильном пути!',
+      returnUrl: 'https://lms.reso.ru/',
+      returnLabel: 'Вернуться к обучению'
+    },
+    getHint: (taskIndex) => {
+      if (taskIndex >= TASKS.length) {
+        return 'Все задания выполнены — ты красавчик! Если хочешь потренироваться ещё, обнови страницу.';
+      }
+      return TASKS[taskIndex].hint || 'Почитай задание вверху — там все подсказки. Ну, почти все.';
+    },
+    onIntroComplete: () => { gridScroll.focus(); }
+  });
+})();
+</script>
+</body>
+</html>
